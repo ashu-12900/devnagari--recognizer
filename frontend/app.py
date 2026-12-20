@@ -137,7 +137,7 @@ if uploaded_file is not None:
     col1, col2 = st.columns(2, gap="large")
 
     with col1:
-        st.image(uploaded_file, caption="Your upload", use_container_width=True)
+        st.image(uploaded_file, caption="Your upload", width="stretch")
 
     with col2:
         try:
