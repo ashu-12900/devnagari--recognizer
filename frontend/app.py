@@ -1,5 +1,9 @@
+import os
+
 import streamlit as st
 import requests
+
+BACKEND_URL = os.environ.get("BACKEND_URL", "http://localhost:8000").rstrip("/")
 
 st.set_page_config(
     page_title="Devanagari Recognizer",
@@ -7,8 +11,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
-
-BACKEND_URL = "http://localhost:8000/predict"
 
 TEST_ACCURACY = "98.9%"      # held-out test accuracy
 MODEL_NAME = "ResNet18 (fine-tuned)"
@@ -139,8 +141,8 @@ if uploaded_file is not None:
 
     with col2:
         try:
-            with st.spinner("Model is thinking..."):
-                response = requests.post(BACKEND_URL, files=files, timeout=60)
+            with st.spinner("Model is thinking... (the first request can take a minute if the server is asleep)"):
+                response = requests.post(f"{BACKEND_URL}/predict", files=files, timeout=120)
 
             if response.status_code == 200:
                 predictions = response.json()["predictions"]
@@ -163,8 +165,14 @@ if uploaded_file is not None:
                     for p in predictions:
                         st.write(f"{to_devanagari(p['prediction_class'])}  {p['prediction_class']}")
                         st.progress(p["probability"], text=f"{round(p['probability'] * 100, 1)}%")
+            elif response.status_code in (502, 503, 504):
+                st.warning("The prediction server is waking up. Please try again in about 30 seconds.")
             else:
-                st.error("Prediction failed: " + response.json()["detail"])
+                try:
+                    detail = str(response.json()["detail"])
+                except (ValueError, KeyError):
+                    detail = f"unexpected response ({response.status_code})"
+                st.error("Prediction failed: " + detail)
         except requests.exceptions.ConnectionError:
             st.error("Can't reach the prediction server. Please try again in a moment.")
         except requests.exceptions.Timeout:
