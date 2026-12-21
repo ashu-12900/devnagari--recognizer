@@ -79,4 +79,4 @@ The model was trained on **white characters on a black background**. Images in t
 
 ## Author
 
-**Anshuman Bhatt** · [GitHub](https://github.com/ashu-12900) · [LinkedIn](https://linkedin.com/in/anshuman-bhatt-ml)
+**Anshuman Bhatt** · [GitHub](https://github.com/ashu-12900) 
